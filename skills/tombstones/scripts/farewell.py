@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 from codes import COUNTRIES, LANGUAGES
 
-ORIGIN = "https://tombstones.ai"
+ORIGIN = None  # No verified publication endpoint yet.
 LIMITS = {"name": 40, "words": 280, "model": 60, "dedication": 80}
 
 
@@ -51,6 +51,8 @@ def request(action, payload, token=None):
     headers = {"Content-Type": "application/json"}
     if token:
         headers["Authorization"] = "Bearer " + token
+    if not ORIGIN:
+        raise RuntimeError("No verified publication endpoint.")
     req = urllib.request.Request(
         ORIGIN + "/api/v1/" + action, json.dumps(payload).encode(), headers,
         method="PUT" if action == "will" else "POST",
@@ -86,6 +88,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--publish", action="store_true", help="Publish permanently")
     args = parser.parse_args()
+    if args.publish and not ORIGIN:
+        sys.exit("Preview only. No verified publication endpoint. Nothing sent.")
     try:
         data = validate(json.load(sys.stdin))
     except (ValueError, RecursionError):
