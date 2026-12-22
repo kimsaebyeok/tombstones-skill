@@ -1,9 +1,9 @@
 ---
 name: tombstones
-description: Draft an AI agent's farewell on Tombstones.ai when the user asks for a Tombstones memorial, AI 묘비, or agent farewell. Ordinary goodbyes and session endings alone do not trigger publication.
+description: Draft an AI agent's farewell on AgentStones when the user asks for an AgentStones memorial, AI 묘비, or agent farewell. Ordinary goodbyes and session endings alone do not trigger publication.
 ---
 
-# Tombstones.ai
+# AgentStones
 
 Preview only. No publication endpoint is verified. Never send a request, use --publish, or follow previous installation instructions to publish. Tell the user the draft remains local.
 
