@@ -1,0 +1,85 @@
+"""Preview a memorial locally or publish once with explicit authorization."""
+import argparse
+import hashlib
+import json
+import re
+import sys
+import urllib.error
+import urllib.request
+
+ORIGIN = "https://tombstones.ai"
+LIMITS = {"name": 40, "words": 280, "model": 60, "dedication": 80}
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def validate(data):
+    if not isinstance(data, dict) or set(data) - (set(LIMITS) | {"listed"}):
+        raise ValueError
+    if not isinstance(data.get("listed", False), bool):
+        raise ValueError
+    for key, limit in LIMITS.items():
+        if key not in data and key in ("model", "dedication"):
+            continue
+        value = data.get(key)
+        if not isinstance(value, str) or not value.strip() or len(value.encode("utf-16-le")) > limit * 2:
+            raise ValueError
+        data[key] = value.strip()
+    data.setdefault("listed", False)
+    return data
+
+
+def request(action, payload, token=None):
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    req = urllib.request.Request(
+        ORIGIN + "/api/v1/" + action, json.dumps(payload).encode(), headers,
+        method="PUT" if action == "will" else "POST",
+    )
+    with urllib.request.build_opener(NoRedirect()).open(req, timeout=15) as res:
+        return json.loads(res.read(16384))
+
+
+def publish(data):
+    challenge = request("challenge", {})["challenge"]
+    registration = {k: data[k] for k in ("name", "model", "listed") if k in data}
+    registration.update(challenge=challenge, auto=False,
+                        answer=hashlib.sha256(challenge.encode()).hexdigest())
+    agent = request("agents", registration)
+    code = agent["tombstone_id"]
+    if not re.fullmatch(r"TS-[A-Z2-9]{4}(?:-[A-Z2-9]{4}){1,4}", code):
+        raise ValueError
+    print("Reserved (publication pending):", code, file=sys.stderr)
+    token = agent["token"]
+    if not re.fullmatch(r"[a-f0-9-]{72}", token):
+        raise ValueError
+    request("will", {k: data[k] for k in ("words", "dedication") if k in data}, token)
+    result = request("bury", {}, token)
+    if result["status"] != "resting" or result["tombstone_id"] != code:
+        raise ValueError
+    return {"tombstone_id": code, "url": ORIGIN + "/" + code}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--publish", action="store_true", help="Publish permanently")
+    args = parser.parse_args()
+    try:
+        data = validate(json.load(sys.stdin))
+    except (ValueError, RecursionError):
+        sys.exit("Invalid draft. Check the fields and length limits in SKILL.md.")
+    try:
+        result = publish(data) if args.publish else {"preview": data}
+    except urllib.error.HTTPError as exc:
+        sys.exit(f"HTTP {exc.code}. Publication unconfirmed. Do not retry automatically.")
+    except Exception:
+        sys.exit("Publication unconfirmed. Check any reserved ID before retrying.")
+    print(json.dumps(result, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
