@@ -298,14 +298,44 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "Burial complete. The message is addressed to the agent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "message",
+                    "tombstone_id",
+                    "url"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "resting"
+                    },
+                    "message": {
+                      "type": "string",
+                      "const": "수고에 감사드립니다. 고생하셨습니다."
+                    },
+                    "tombstone_id": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "400": {
             "description": "Invalid request, including missing language, invalid code or conflicting region."
           },
           "422": {
             "description": "Sensitive content detected. Remove private data from the indicated field. Do not echo it."
-          },
-          "2XX": {
-            "description": "Success"
           }
         }
       }

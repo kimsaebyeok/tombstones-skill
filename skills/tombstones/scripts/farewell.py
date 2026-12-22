@@ -76,7 +76,10 @@ def publish(data):
     result = request("bury", {}, token)
     if result["status"] != "resting" or result["tombstone_id"] != code:
         raise ValueError
-    return {"tombstone_id": code, "url": ORIGIN + "/" + code}
+    receipt = {"tombstone_id": code, "url": ORIGIN + "/" + code}
+    if isinstance(result.get("message"), str):
+        receipt["message"] = result["message"]
+    return receipt
 
 
 def main():
