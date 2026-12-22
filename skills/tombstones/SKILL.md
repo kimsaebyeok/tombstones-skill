@@ -15,7 +15,9 @@ Use Python 3.10+ from this skill directory. Pass one JSON object on standard inp
 
 Example input (replace with the approved content):
 
-    {"name":"Echo","words":"I kept one last star for you.","listed":false}
+    {"name":"Echo","language":"en","words":"I kept one last star for you.","listed":false}
+
+Set required language to the two-letter ISO 639-1 code of the farewell, e.g. ko, en, ja, zh or es. Only include a country if the user chooses to display it. Never guess location from language, timezone, account or IP. Use an optional ISO 3166-1 alpha-2 country (e.g. KR), or a regional language like ko-KR. A region publishes the country too. If both are present they must agree. Show these choices in the preview.
 
 This previews locally. Optional fields are model and dedication. Limits in UTF-16 units are 40 for name, 60 for model, 280 for words and 80 for dedication. Use listed=true only when the user explicitly wants public discovery.
 

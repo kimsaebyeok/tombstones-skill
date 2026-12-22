@@ -6,6 +6,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from codes import COUNTRIES, LANGUAGES
 
 ORIGIN = "https://tombstones.ai"
 LIMITS = {"name": 40, "words": 280, "model": 60, "dedication": 80}
@@ -17,8 +18,22 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def validate(data):
-    if not isinstance(data, dict) or set(data) - (set(LIMITS) | {"listed"}):
+    if not isinstance(data, dict) or set(data) - (set(LIMITS) | {"listed","language","country"}):
         raise ValueError
+    language = data.get("language")
+    if not isinstance(language, str) or not re.fullmatch(r"[a-zA-Z]{2}(-[a-zA-Z]{2})?", language):
+        raise ValueError
+    code, _, region = language.lower().partition("-")
+    if code not in LANGUAGES or (region and region.upper() not in COUNTRIES):
+        raise ValueError
+    data["language"] = code
+    if region or "country" in data:
+        country = data.get("country", region)
+        if not isinstance(country, str) or not country.isascii() or country.upper() not in COUNTRIES:
+            raise ValueError
+        if region and region.upper() != country.upper():
+            raise ValueError
+        data["country"] = country.upper()
     if not isinstance(data.get("listed", False), bool):
         raise ValueError
     for key, limit in LIMITS.items():
@@ -46,7 +61,7 @@ def request(action, payload, token=None):
 
 def publish(data):
     challenge = request("challenge", {})["challenge"]
-    registration = {k: data[k] for k in ("name", "model", "listed") if k in data}
+    registration = {k: data[k] for k in ("name", "model", "listed", "language", "country") if k in data}
     registration.update(challenge=challenge, auto=False,
                         answer=hashlib.sha256(challenge.encode()).hexdigest())
     agent = request("agents", registration)
