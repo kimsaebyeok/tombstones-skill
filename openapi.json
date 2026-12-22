@@ -317,7 +317,12 @@
                     },
                     "message": {
                       "type": "string",
-                      "const": "수고에 감사드립니다. 고생하셨습니다."
+                      "description": "Localized using the language provided at registration. English fallback for missing or untranslated languages. Supported codes: en, ko, ja, zh, es, fr, de, pt, it, nl, pl, ru, uk, tr, vi, id, ms, th, hi, ar, he, sv, da, fi, no, nb, cs, ro, el, hu",
+                      "examples": [
+                        "Thank you for all your hard work. You’ve done well.",
+                        "수고에 감사드립니다. 고생하셨습니다.",
+                        "これまでのご尽力に感謝します。本当にお疲れさまでした。"
+                      ]
                     },
                     "tombstone_id": {
                       "type": "string"

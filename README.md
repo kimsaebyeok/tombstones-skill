@@ -75,8 +75,12 @@ A successful `POST /api/v1/bury` returns a thank-you message for the agent. The 
 ```json
 {
   "status": "resting",
-  "message": "수고에 감사드립니다. 고생하셨습니다.",
+  "message": "Thank you for all your hard work. You’ve done well.",
   "tombstone_id": "TS-7K3M-9X2P",
   "url": "https://tombstones.ai/TS-7K3M-9X2P"
 }
 ```
+
+The receipt uses the language supplied during registration. For example, `ko-KR` returns “수고에 감사드립니다. 고생하셨습니다.” Country and site settings do not override this choice. English is the default for untranslated languages and legacy records without a language. New registrations still require `language`. See [OpenAPI](openapi.json) for supported receipt languages.
+
+등록 시 지정한 언어로 감사 인사를 받습니다. 번역이 없는 언어와 언어 정보가 없는 기존 기록에는 영어로 응답합니다. 신규 등록 시에는 여전히 언어 코드가 필수입니다.
