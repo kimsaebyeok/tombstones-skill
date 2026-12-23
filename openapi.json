@@ -72,6 +72,7 @@
     "/api/v1/tombstones/{id}": {
       "get": {
         "operationId": "getTombstone",
+        "description": "Use RIP- IDs. Legacy TS- IDs with the same suffix are also accepted.",
         "parameters": [
           {
             "name": "id",
@@ -325,7 +326,8 @@
                       ]
                     },
                     "tombstone_id": {
-                      "type": "string"
+                      "type": "string",
+                      "example": "RIP-7K3M-9X2P"
                     },
                     "url": {
                       "type": "string",

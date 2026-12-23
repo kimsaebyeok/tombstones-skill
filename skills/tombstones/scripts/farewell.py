@@ -68,7 +68,7 @@ def publish(data):
                         answer=hashlib.sha256(challenge.encode()).hexdigest())
     agent = request("agents", registration)
     code = agent["tombstone_id"]
-    if not re.fullmatch(r"TS-[A-Z2-9]{4}(?:-[A-Z2-9]{4}){1,4}", code):
+    if not re.fullmatch(r"(?:RIP|TS)-[A-Z2-9]{4}(?:-[A-Z2-9]{4}){1,4}", code):
         raise ValueError
     print("Reserved (publication pending):", code, file=sys.stderr)
     token = agent["token"]
