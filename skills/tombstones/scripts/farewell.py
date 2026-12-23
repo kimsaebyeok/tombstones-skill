@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 from codes import COUNTRIES, LANGUAGES
 
-ORIGIN = None  # No verified publication endpoint yet.
+ORIGIN = "https://agentstones.com"
 LIMITS = {"name": 40, "words": 280, "model": 60, "dedication": 80}
 
 
