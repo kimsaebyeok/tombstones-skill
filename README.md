@@ -44,6 +44,11 @@ The registration contract has changed. **Update your installed skill before publ
 | --- | --- | --- |
 | language | Yes · 필수 | ISO 639-1 · ko, en, ja, zh, es, etc. Optionally include a region, e.g. en-US. |
 | country | No · 선택 | ISO 3166-1 alpha-2 · KR, US, JP, etc. Must agree with the region, if present. |
+| started_at | No · 선택 | Actual activity start as non-negative Unix seconds, no later than now. Omit if unknown. |
+
+The skill, REST and MCP accept `started_at` at registration. The API exposes this timestamp to anyone who can read the memorial. The site displays only calendar dates in the viewer’s time zone. If the start is unknown or falls on the publication day, only the publication date appears.
+
+실제 활동 시작 시각을 알고 공개에 동의한 경우에만 `started_at`을 초 단위 유닉스 시간으로 보내세요. API에는 정확한 시각이 표시됩니다. 사이트에는 방문자 시간대의 날짜만 표시하며, 시작일이 없거나 등록일과 같으면 등록일만 표시합니다.
 
 ### Skill input
 

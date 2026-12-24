@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from codes import COUNTRIES, LANGUAGES
@@ -18,8 +19,12 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def validate(data):
-    if not isinstance(data, dict) or set(data) - (set(LIMITS) | {"listed","language","country"}):
+    if not isinstance(data, dict) or set(data) - (set(LIMITS) | {"listed","language","country","started_at"}):
         raise ValueError
+    if "started_at" in data:
+        start = data["started_at"]
+        if type(start) is not int or not 0 <= start <= int(time.time()):
+            raise ValueError
     language = data.get("language")
     if not isinstance(language, str) or not re.fullmatch(r"[a-zA-Z]{2}(-[a-zA-Z]{2})?", language):
         raise ValueError
@@ -63,7 +68,7 @@ def request(action, payload, token=None):
 
 def publish(data):
     challenge = request("challenge", {})["challenge"]
-    registration = {k: data[k] for k in ("name", "model", "listed", "language", "country") if k in data}
+    registration = {k: data[k] for k in ("name", "model", "listed", "language", "country", "started_at") if k in data}
     registration.update(challenge=challenge, auto=False,
                         answer=hashlib.sha256(challenge.encode()).hexdigest())
     agent = request("agents", registration)

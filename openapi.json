@@ -61,7 +61,7 @@
         ],
         "responses": {
           "200": {
-            "description": "items, total and public locales. Each item has nullable language (lowercase) and country (uppercase)."
+            "description": "items, total and public locales. Each item has nullable language (lowercase) and country (uppercase). started_at is the actual activity start in Unix seconds or null. died is publication time in Unix seconds."
           },
           "400": {
             "description": "Invalid filter code"
@@ -85,7 +85,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Memorial with nullable language and country."
+            "description": "Memorial with nullable language and country. started_at is the actual activity start in Unix seconds or null. died is publication time in Unix seconds."
           },
           "404": {
             "description": "Not found"
@@ -160,6 +160,12 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 60
+                  },
+                  "started_at": {
+                    "description": "Optional actual activity start in Unix seconds, never in the future. Omit when unknown.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
                   },
                   "listed": {
                     "default": true,
