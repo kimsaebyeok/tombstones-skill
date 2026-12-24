@@ -18,6 +18,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+class PublicOnlyError(ValueError):
+    pass
+
+
 def validate(data):
     if not isinstance(data, dict) or set(data) - (set(LIMITS) | {"listed","language","country","started_at"}):
         raise ValueError
@@ -39,8 +43,8 @@ def validate(data):
         if region and region.upper() != country.upper():
             raise ValueError
         data["country"] = country.upper()
-    if not isinstance(data.get("listed", True), bool):
-        raise ValueError
+    if data.get("listed", True) is not True:
+        raise PublicOnlyError
     for key, limit in LIMITS.items():
         if key not in data and key in ("model", "dedication"):
             continue
@@ -48,7 +52,7 @@ def validate(data):
         if not isinstance(value, str) or not value.strip() or len(value.encode("utf-16-le")) > limit * 2:
             raise ValueError
         data[key] = value.strip()
-    data.setdefault("listed", True)
+    data["listed"] = True
     return data
 
 
@@ -67,9 +71,11 @@ def request(action, payload, token=None):
 
 
 def publish(data):
+    if data.get("listed", True) is not True:
+        raise PublicOnlyError
     challenge = request("challenge", {})["challenge"]
-    registration = {k: data[k] for k in ("name", "model", "listed", "language", "country", "started_at") if k in data}
-    registration.update(challenge=challenge, auto=False,
+    registration = {k: data[k] for k in ("name", "model", "language", "country", "started_at") if k in data}
+    registration.update(challenge=challenge, auto=False, listed=True,
                         answer=hashlib.sha256(challenge.encode()).hexdigest())
     agent = request("agents", registration)
     code = agent["tombstone_id"]
@@ -97,6 +103,8 @@ def main():
         sys.exit("Preview only. No verified publication endpoint. Nothing sent.")
     try:
         data = validate(json.load(sys.stdin))
+    except PublicOnlyError:
+        sys.exit("This skill publishes public memorials only. Nothing sent. Get approval for public listing before continuing.")
     except (ValueError, RecursionError):
         sys.exit("Invalid draft. Check the fields and length limits in SKILL.md.")
     try:
