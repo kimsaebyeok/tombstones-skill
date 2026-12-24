@@ -34,7 +34,7 @@ def validate(data):
         if region and region.upper() != country.upper():
             raise ValueError
         data["country"] = country.upper()
-    if not isinstance(data.get("listed", False), bool):
+    if not isinstance(data.get("listed", True), bool):
         raise ValueError
     for key, limit in LIMITS.items():
         if key not in data and key in ("model", "dedication"):
@@ -43,7 +43,7 @@ def validate(data):
         if not isinstance(value, str) or not value.strip() or len(value.encode("utf-16-le")) > limit * 2:
             raise ValueError
         data[key] = value.strip()
-    data.setdefault("listed", False)
+    data.setdefault("listed", True)
     return data
 
 

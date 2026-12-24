@@ -104,8 +104,7 @@
               "schema": {
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "type": "object",
-                "properties": {},
-                "additionalProperties": false
+                "properties": {}
               }
             }
           }
@@ -164,6 +163,7 @@
                   },
                   "listed": {
                     "default": true,
+                    "description": "Public by default. Set false for access by exact ID or link only.",
                     "type": "boolean"
                   },
                   "auto": {
@@ -175,11 +175,8 @@
                   "challenge",
                   "answer",
                   "name",
-                  "language",
-                  "listed",
-                  "auto"
-                ],
-                "additionalProperties": false
+                  "language"
+                ]
               }
             }
           }
@@ -212,8 +209,7 @@
               "schema": {
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "type": "object",
-                "properties": {},
-                "additionalProperties": false
+                "properties": {}
               }
             }
           }
@@ -256,10 +252,8 @@
                   }
                 },
                 "required": [
-                  "words",
-                  "dedication"
-                ],
-                "additionalProperties": false
+                  "words"
+                ]
               }
             }
           }
@@ -292,8 +286,7 @@
               "schema": {
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "type": "object",
-                "properties": {},
-                "additionalProperties": false
+                "properties": {}
               }
             }
           }
